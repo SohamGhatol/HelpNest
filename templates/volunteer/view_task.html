@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Task Details - HelpNest{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-clipboard-list"></i> Task Details</h2>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>{{ task.title }}</h4>
+                </div>
+                <div class="card-body">
+                    <p>{{ task.description }}</p>
+                    <p><strong>Category:</strong> {{ task.category|title }}</p>
+                    <p><strong>Location:</strong> {{ task.location }}</p>
+                    <p><strong>Posted:</strong> {{ task.posted_on.strftime('%b %d, %Y') }}</p>
+                    {% if task.scheduled_date %}
+                    <p><strong>Scheduled:</strong> {{ task.scheduled_date.strftime('%b %d, %Y') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if task.status == 'open' %}
+                    <form method="POST" action="{{ url_for('volunteer.accept_task', request_id=task.request_id) }}">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-check"></i> Accept Task
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

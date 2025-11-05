@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}HelpNest - Connecting Generations with Care{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right">
+                <div class="hero-badge mb-3">
+                    <span class="badge bg-success-soft">🌟 Connecting Generations</span>
+                </div>
+                <h1 class="display-3 fw-bold mb-4" style="line-height: 1.2;">
+                    HelpNest
+                    <span class="text-primary d-block">Connecting Generations with Care</span>
+                </h1>
+                <p class="lead mb-4" style="font-size: 1.3rem; color: #666;">
+                    A bridge between elders needing support and young volunteers ready to help.
+                    Building stronger communities through intergenerational support.
+                </p>
+                <div class="d-grid gap-3 d-md-flex mb-4">
+                    <a href="{{ url_for('auth.register') }}?role=elderly" class="btn btn-primary btn-lg px-5" style="font-size: 1.2rem;">
+                        <i class="fas fa-hand-holding-heart"></i> I Need Help
+                    </a>
+                    <a href="{{ url_for('auth.register') }}?role=volunteer" class="btn btn-success btn-lg px-5" style="font-size: 1.2rem;">
+                        <i class="fas fa-hands-helping"></i> I Want to Help
+                    </a>
+                </div>
+                <div class="d-flex gap-4 mt-4">
+                    <div class="stat-mini">
+                        <h3 class="fw-bold text-primary mb-0">1000+</h3>
+                        <p class="text-muted mb-0">Happy Users</p>
+                    </div>
+                    <div class="stat-mini">
+                        <h3 class="fw-bold text-success mb-0">5000+</h3>
+                        <p class="text-muted mb-0">Tasks Completed</p>
+                    </div>
+                    <div class="stat-mini">
+                        <h3 class="fw-bold text-warning mb-0">98%</h3>
+                        <p class="text-muted mb-0">Satisfaction</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center" data-aos="fade-left">
+                <div class="hero-illustration">
+                    <div class="floating-card">
+                        <i class="fas fa-heart fa-10x" style="color: #FFD3B6; opacity: 0.3;"></i>
+                        <div class="pulse-ring"></div>
+                    </div>
+                    <div class="floating-icon icon-1">
+                        <i class="fas fa-user-friends fa-3x text-primary"></i>
+                    </div>
+                    <div class="floating-icon icon-2">
+                        <i class="fas fa-hands-helping fa-3x text-success"></i>
+                    </div>
+                    <div class="floating-icon icon-3">
+                        <i class="fas fa-star fa-3x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #FAFAFA 0%, #F0F4F8 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(76,175,80,0.1) 0%, transparent 70%);
+    animation: float 20s ease-in-out infinite;
+}
+
+.min-vh-75 {
+    min-height: 75vh;
+}
+
+.bg-success-soft {
+    background-color: #A8E6CF !important;
+    color: #2C3E50;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 25px;
+}
+
+.stat-mini h3 {
+    font-size: 2rem;
+}
+
+.stat-mini p {
+    font-size: 0.9rem;
+}
+
+.hero-illustration {
+    position: relative;
+    height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.floating-card {
+    position: relative;
+    animation: float 6s ease-in-out infinite;
+}
+
+.pulse-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    height: 300px;
+    border: 3px solid #4CAF50;
+    border-radius: 50%;
+    opacity: 0;
+    animation: pulse-ring 3s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+    0% {
+        width: 200px;
+        height: 200px;
+        opacity: 0.8;
+    }
+    100% {
+        width: 400px;
+        height: 400px;
+        opacity: 0;
+    }
+}
+
+.floating-icon {
+    position: absolute;
+    animation: float 4s ease-in-out infinite;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.icon-1 {
+    top: 10%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.icon-2 {
+    top: 60%;
+    right: 10%;
+    animation-delay: 1s;
+}
+
+.icon-3 {
+    bottom: 10%;
+    left: 20%;
+    animation-delay: 2s;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+</style>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose HelpNest?</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-user-shield fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Safe & Verified</h5>
+                        <p class="card-text">
+                            All volunteers are verified with ID proof and background checks for your safety.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-map-marker-alt fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Location-Based</h5>
+                        <p class="card-text">
+                            Find helpers nearby based on your location and preferred distance range.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Reward System</h5>
+                        <p class="card-text">
+                            Volunteers earn points for helping, redeemable for cash and certificates.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-comments fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">Real-Time Chat</h5>
+                        <p class="card-text">
+                            Communicate directly with volunteers through our built-in messaging system.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                        <h5 class="card-title">Emergency SOS</h5>
+                        <p class="card-text">
+                            Quick emergency button to alert nearby verified volunteers instantly.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-trophy fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Gamification</h5>
+                        <p class="card-text">
+                            Leaderboards, badges, and achievements to motivate volunteers.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">How It Works</h2>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-user-elderly"></i> For Elderly</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="list-group list-group-numbered">
+                            <li class="list-group-item">Register and verify your account</li>
+                            <li class="list-group-item">Post a help request with details</li>
+                            <li class="list-group-item">Review nearby volunteer profiles</li>
+                            <li class="list-group-item">Accept a volunteer for your task</li>
+                            <li class="list-group-item">Rate and review after completion</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-hands-helping"></i> For Volunteers</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="list-group list-group-numbered">
+                            <li class="list-group-item">Register with ID verification (17+ years)</li>
+                            <li class="list-group-item">Browse nearby help requests</li>
+                            <li class="list-group-item">Accept tasks you can help with</li>
+                            <li class="list-group-item">Complete tasks and earn points</li>
+                            <li class="list-group-item">Redeem points for rewards</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Impact</h2>
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <h3><i class="fas fa-users"></i></h3>
+                    <h3>1000+</h3>
+                    <p>Active Users</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <h3><i class="fas fa-tasks"></i></h3>
+                    <h3>5000+</h3>
+                    <p>Tasks Completed</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <h3><i class="fas fa-smile"></i></h3>
+                    <h3>98%</h3>
+                    <p>Satisfaction Rate</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <h3><i class="fas fa-map-marked-alt"></i></h3>
+                    <h3>50+</h3>
+                    <p>Cities Covered</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Make a Difference?</h2>
+        <p class="lead mb-4">
+            Join our community today and be part of something meaningful.
+        </p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-5">
+            <i class="fas fa-user-plus"></i> Join HelpNest Now
+        </a>
+    </div>
+</section>
+{% endblock %}

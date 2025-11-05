@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Browse Tasks - HelpNest{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-search"></i> Browse Available Tasks</h2>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        <option value="grocery">Grocery Shopping</option>
+                        <option value="medical">Medical Assistance</option>
+                        <option value="transport">Transportation</option>
+                        <option value="household">Household Chores</option>
+                        <option value="technology">Technology Help</option>
+                        <option value="companionship">Companionship</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Distance (km)</label>
+                    <input type="number" name="distance" class="form-control" value="10" min="1" max="50">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        {% if tasks %}
+            {% for item in tasks %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5>{{ item.task.title }}</h5>
+                            {% if item.task.is_emergency %}
+                                <span class="badge bg-danger">Emergency</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-muted">{{ item.task.description[:100] }}...</p>
+                        <p class="mb-2">
+                            <i class="fas fa-user"></i> {{ item.task.requester.name }}<br>
+                            <i class="fas fa-map-marker-alt"></i> 
+                            {% if item.distance %}
+                                {{ "%.1f"|format(item.distance) }} km away
+                            {% else %}
+                                Location not available
+                            {% endif %}<br>
+                            <i class="fas fa-tag"></i> {{ item.task.category|title }}
+                        </p>
+                        <a href="{{ url_for('volunteer.view_task', request_id=item.task.request_id) }}" 
+                           class="btn btn-primary w-100">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+                        <p class="text-muted">No tasks available in your area</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

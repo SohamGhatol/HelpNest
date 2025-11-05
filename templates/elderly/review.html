@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Review Volunteer - HelpNest{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0"><i class="fas fa-star"></i> Review Volunteer</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">{{ volunteer.name }}</h5>
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label class="form-label">Rating *</label>
+                            <div class="rating-stars" style="font-size: 2rem;">
+                                <i class="far fa-star" data-rating="1"></i>
+                                <i class="far fa-star" data-rating="2"></i>
+                                <i class="far fa-star" data-rating="3"></i>
+                                <i class="far fa-star" data-rating="4"></i>
+                                <i class="far fa-star" data-rating="5"></i>
+                            </div>
+                            <input type="hidden" name="rating" id="rating" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Feedback</label>
+                            <textarea name="feedback" class="form-control" rows="4" 
+                                      placeholder="Share your experience..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.rating-stars i').forEach(star => {
+    star.addEventListener('click', function() {
+        const rating = this.dataset.rating;
+        document.getElementById('rating').value = rating;
+        document.querySelectorAll('.rating-stars i').forEach((s, i) => {
+            s.className = i < rating ? 'fas fa-star text-warning' : 'far fa-star';
+        });
+    });
+});
+</script>
+{% endblock %}

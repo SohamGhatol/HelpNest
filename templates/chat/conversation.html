@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Chat with {{ other_user.name }} - HelpNest{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card" style="height: 70vh; display: flex; flex-direction: column;">
+                <!-- Chat Header -->
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">
+                                <i class="fas fa-user-circle"></i> {{ other_user.name }}
+                            </h5>
+                            <small>{{ other_user.role|title }}</small>
+                        </div>
+                        <a href="{{ url_for('chat.index') }}" class="btn btn-light btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="card-body" id="messages-container" style="flex: 1; overflow-y: auto; background: #f8f9fa;">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="mb-3 {% if message.sender_id == current_user.user_id %}text-end{% endif %}">
+                            <div class="d-inline-block" style="max-width: 70%;">
+                                <div class="p-3 rounded-3 {% if message.sender_id == current_user.user_id %}bg-primary text-white{% else %}bg-white{% endif %}" 
+                                     style="box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <p class="mb-1" style="font-size: 1.1rem;">{{ message.message_text }}</p>
+                                    <small class="{% if message.sender_id == current_user.user_id %}text-white-50{% else %}text-muted{% endif %}">
+                                        {{ message.created_at.strftime('%I:%M %p') }}
+                                        {% if message.sender_id == current_user.user_id %}
+                                            {% if message.is_read %}
+                                                <i class="fas fa-check-double"></i>
+                                            {% else %}
+                                                <i class="fas fa-check"></i>
+                                            {% endif %}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-comment-dots fa-3x mb-3"></i>
+                            <p>No messages yet. Start the conversation!</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Message Input -->
+                <div class="card-footer bg-white">
+                    <form id="message-form" class="d-flex gap-2">
+                        <input type="text" 
+                               id="message-input" 
+                               class="form-control form-control-lg" 
+                               placeholder="Type your message..." 
+                               required
+                               style="font-size: 1.1rem;">
+                        <button type="submit" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </form>
+                    <div id="typing-indicator" class="text-muted small mt-2" style="display: none;">
+                        <i class="fas fa-ellipsis-h"></i> {{ other_user.name }} is typing...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+    const socket = io();
+    const otherUserId = {{ other_user.user_id }};
+    const currentUserId = {{ current_user.user_id }};
+    const messagesContainer = document.getElementById('messages-container');
+    const messageForm = document.getElementById('message-form');
+    const messageInput = document.getElementById('message-input');
+    const typingIndicator = document.getElementById('typing-indicator');
+
+    // Scroll to bottom
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    scrollToBottom();
+
+    // Send message
+    messageForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const message = messageInput.value.trim();
+        
+        if (message) {
+            // Send via AJAX
+            fetch('{{ url_for("chat.send_message") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    receiver_id: otherUserId,
+                    message: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Add message to UI
+                    addMessageToUI(message, true, new Date());
+                    messageInput.value = '';
+                    scrollToBottom();
+                }
+            });
+        }
+    });
+
+    // Add message to UI
+    function addMessageToUI(text, isSent, timestamp) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `mb-3 ${isSent ? 'text-end' : ''}`;
+        
+        const time = new Date(timestamp).toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+        });
+        
+        messageDiv.innerHTML = `
+            <div class="d-inline-block" style="max-width: 70%;">
+                <div class="p-3 rounded-3 ${isSent ? 'bg-primary text-white' : 'bg-white'}" 
+                     style="box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    <p class="mb-1" style="font-size: 1.1rem;">${text}</p>
+                    <small class="${isSent ? 'text-white-50' : 'text-muted'}">
+                        ${time}
+                        ${isSent ? '<i class="fas fa-check"></i>' : ''}
+                    </small>
+                </div>
+            </div>
+        `;
+        
+        messagesContainer.appendChild(messageDiv);
+    }
+
+    // Socket.IO events
+    socket.on('connect', function() {
+        socket.emit('join', {user_id: currentUserId});
+    });
+
+    socket.on('new_message', function(data) {
+        if (data.sender_id == otherUserId) {
+            addMessageToUI(data.message, false, data.timestamp);
+            scrollToBottom();
+        }
+    });
+
+    socket.on('typing', function(data) {
+        if (data.user_id == otherUserId) {
+            typingIndicator.style.display = 'block';
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+            }, 3000);
+        }
+    });
+
+    // Typing indicator
+    let typingTimer;
+    messageInput.addEventListener('input', function() {
+        clearTimeout(typingTimer);
+        socket.emit('typing', {receiver_id: otherUserId});
+        typingTimer = setTimeout(() => {
+            socket.emit('stop_typing', {receiver_id: otherUserId});
+        }, 1000);
+    });
+
+    // Mark messages as read
+    fetch('{{ url_for("chat.mark_read", user_id=other_user.user_id) }}', {
+        method: 'POST'
+    });
+</script>
+
+<style>
+    #messages-container::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    #messages-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    #messages-container::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+    
+    #messages-container::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}New Help Request - HelpNest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0"><i class="fas fa-plus-circle"></i> Create New Help Request</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label class="form-label"><i class="fas fa-heading"></i> Title *</label>
+                            <input type="text" name="title" class="form-control form-control-lg" 
+                                   placeholder="e.g., Need help with grocery shopping" required>
+                            <small class="text-muted">Brief description of what you need help with</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label"><i class="fas fa-align-left"></i> Description *</label>
+                            <textarea name="description" class="form-control form-control-lg" rows="5" 
+                                      placeholder="Please describe in detail what help you need..." required></textarea>
+                            <small class="text-muted">Provide as much detail as possible</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label"><i class="fas fa-tag"></i> Category *</label>
+                            <select name="category" class="form-select form-select-lg" required>
+                                <option value="">Select a category</option>
+                                <option value="grocery">🛒 Grocery Shopping</option>
+                                <option value="medical">💊 Medical Assistance</option>
+                                <option value="transport">🚗 Transportation</option>
+                                <option value="household">🏠 Household Chores</option>
+                                <option value="technology">💻 Technology Help</option>
+                                <option value="companionship">👥 Companionship</option>
+                                <option value="other">📋 Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label"><i class="fas fa-map-marker-alt"></i> Location *</label>
+                            <textarea name="location" class="form-control form-control-lg" rows="2" 
+                                      placeholder="Enter your address or location" required>{{ current_user.location }}</textarea>
+                            <small class="text-muted">This helps volunteers find you</small>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fas fa-calendar"></i> Preferred Date</label>
+                                <input type="date" name="scheduled_date" class="form-control form-control-lg" 
+                                       min="{{ today }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fas fa-clock"></i> Preferred Time</label>
+                                <input type="time" name="scheduled_time" class="form-control form-control-lg">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label"><i class="fas fa-ruler"></i> Distance Limit (km)</label>
+                            <input type="number" name="distance_limit" class="form-control form-control-lg" 
+                                   value="10" min="1" max="50" step="1">
+                            <small class="text-muted">Maximum distance for volunteers (default: 10 km)</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_emergency" 
+                                       id="emergencyCheck" style="width: 3em; height: 1.5em;">
+                                <label class="form-check-label" for="emergencyCheck" style="font-size: 1.1rem; margin-left: 10px;">
+                                    <i class="fas fa-exclamation-triangle text-danger"></i> 
+                                    <strong>This is an emergency request</strong>
+                                </label>
+                            </div>
+                            <small class="text-muted">Emergency requests get priority and notify nearby volunteers immediately</small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane"></i> Submit Request
+                            </button>
+                            <a href="{{ url_for('elderly.dashboard') }}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Tips -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Tips for Better Responses</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0" style="font-size: 1.05rem;">
+                        <li>Be specific about what help you need</li>
+                        <li>Mention any special requirements or preferences</li>
+                        <li>Provide accurate location information</li>
+                        <li>Set realistic time expectations</li>
+                        <li>Use emergency option only for urgent situations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

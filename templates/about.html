@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - HelpNest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4"><i class="fas fa-info-circle text-primary"></i> About HelpNest</h1>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Our Mission</h3>
+                    <p class="card-text">
+                        HelpNest is dedicated to creating meaningful connections between elderly individuals 
+                        who need assistance with daily tasks and young volunteers who are eager to help. 
+                        We believe in the power of intergenerational support to build stronger, more 
+                        compassionate communities.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">What We Do</h3>
+                    <p class="card-text">
+                        Our platform serves as a bridge, connecting those who need help with those who 
+                        can provide it. Whether it's grocery shopping, medical appointments, companionship, 
+                        or emergency assistance, HelpNest ensures that help is always nearby.
+                    </p>
+                    <ul>
+                        <li>Location-based matching of elderly individuals with nearby volunteers</li>
+                        <li>Verified and trusted volunteer network</li>
+                        <li>Real-time communication and task tracking</li>
+                        <li>Emergency SOS system for urgent situations</li>
+                        <li>Reward system to encourage and recognize volunteer efforts</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Our Values</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h5><i class="fas fa-heart text-danger"></i> Compassion</h5>
+                            <p>We believe in treating everyone with kindness and empathy.</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5><i class="fas fa-shield-alt text-primary"></i> Safety</h5>
+                            <p>User safety and security are our top priorities.</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5><i class="fas fa-users text-success"></i> Community</h5>
+                            <p>Building stronger communities through mutual support.</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5><i class="fas fa-star text-warning"></i> Excellence</h5>
+                            <p>Striving for the highest quality of service.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Developer Information</h3>
+                    <p class="card-text">
+                        <strong>Developed by:</strong> Soham Ghatol<br>
+                        <strong>Institution:</strong> Government Polytechnic, Arvi<br>
+                        <strong>Project:</strong> HelpNest - Connecting Generations with Care
+                    </p>
+                    <p class="card-text">
+                        This project was developed as part of an initiative to leverage technology 
+                        for social good, addressing the needs of elderly individuals while providing 
+                        meaningful opportunities for youth engagement.
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus"></i> Join Our Community
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}User Details - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-user"></i> User Details</h2>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Users
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if user.profile_image %}
+                        <img src="/uploads/{{ user.profile_image }}" class="rounded-circle mb-3" width="150" height="150">
+                    {% else %}
+                        <i class="fas fa-user-circle fa-10x text-secondary mb-3"></i>
+                    {% endif %}
+                    <h4>{{ user.name }}</h4>
+                    <p class="text-muted">{{ user.role|title }}</p>
+                    
+                    {% if user.verified %}
+                        <span class="badge bg-success mb-2"><i class="fas fa-check-circle"></i> Verified</span>
+                    {% else %}
+                        <span class="badge bg-warning mb-2"><i class="fas fa-clock"></i> Pending Verification</span>
+                    {% endif %}
+                    
+                    {% if user.is_active %}
+                        <span class="badge bg-info"><i class="fas fa-circle"></i> Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary"><i class="fas fa-circle"></i> Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions Card -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if not user.verified %}
+                    <form method="POST" action="{{ url_for('admin.verify_user', user_id=user.user_id) }}" class="mb-2">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-check"></i> Verify User
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=user.user_id) }}" class="mb-2">
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="fas fa-toggle-on"></i> {{ 'Deactivate' if user.is_active else 'Activate' }}
+                        </button>
+                    </form>
+                    
+                    <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.user_id) }}" 
+                          onsubmit="return confirm('Are you sure you want to delete this user?');">
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fas fa-trash"></i> Delete User
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="30%">Name:</th>
+                            <td>{{ user.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Age:</th>
+                            <td>{{ user.age }} years</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phone:</th>
+                            <td>{{ user.phone }}</td>
+                        </tr>
+                        <tr>
+                            <th>Role:</th>
+                            <td><span class="badge bg-primary">{{ user.role|title }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>Location:</th>
+                            <td>{{ user.location or 'Not provided' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Joined:</th>
+                            <td>{{ user.created_at.strftime('%B %d, %Y at %I:%M %p') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Login:</th>
+                            <td>{{ user.last_login.strftime('%B %d, %Y at %I:%M %p') if user.last_login else 'Never' }}</td>
+                        </tr>
+                        {% if user.role == 'volunteer' %}
+                        <tr>
+                            <th>Total Points:</th>
+                            <td><strong>{{ user.points }}</strong> points</td>
+                        </tr>
+                        <tr>
+                            <th>Average Rating:</th>
+                            <td>
+                                {% for i in range(5) %}
+                                    {% if i < user.get_average_rating() %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star text-warning"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                ({{ "%.1f"|format(user.get_average_rating()) }})
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+
+            {% if user.id_document_path %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">ID Document</h5>
+                </div>
+                <div class="card-body">
+                    <p><i class="fas fa-file"></i> Document uploaded</p>
+                    <a href="/uploads/{{ user.id_document_path }}" target="_blank" class="btn btn-primary">
+                        <i class="fas fa-download"></i> View Document
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

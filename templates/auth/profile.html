@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}My Profile - HelpNest{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if user.profile_image %}
+                    <img src="/uploads/{{ user.profile_image }}" class="rounded-circle mb-3" width="150" height="150">
+                    {% else %}
+                    <i class="fas fa-user-circle fa-10x text-secondary mb-3"></i>
+                    {% endif %}
+                    <h4>{{ user.name }}</h4>
+                    <p class="text-muted">{{ user.role|title }}</p>
+                    {% if user.role == 'volunteer' %}
+                    <div class="mb-2">
+                        <strong>Points:</strong> {{ user.points }}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Rating:</strong> 
+                        {% for i in range(5) %}
+                            {% if i < user.get_average_rating() %}
+                            <i class="fas fa-star text-warning"></i>
+                            {% else %}
+                            <i class="far fa-star text-warning"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-primary btn-sm">Edit Profile</a>
+                    <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary btn-sm">Change Password</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th>Name:</th>
+                            <td>{{ user.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Age:</th>
+                            <td>{{ user.age }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phone:</th>
+                            <td>{{ user.phone }}</td>
+                        </tr>
+                        <tr>
+                            <th>Location:</th>
+                            <td>{{ user.location }}</td>
+                        </tr>
+                        <tr>
+                            <th>Role:</th>
+                            <td><span class="badge bg-primary">{{ user.role|title }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                {% if user.verified %}
+                                <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning">Pending Verification</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Member Since:</th>
+                            <td>{{ user.created_at.strftime('%B %d, %Y') }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

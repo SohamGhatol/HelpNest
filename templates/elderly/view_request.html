@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Request Details - HelpNest{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-clipboard-list"></i> Request Details</h2>
+        <a href="{{ url_for('elderly.dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Request Details Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ request.title }}</h4>
+                        {% if request.status == 'open' %}
+                            <span class="badge bg-info" style="font-size: 1rem;">Open</span>
+                        {% elif request.status == 'assigned' %}
+                            <span class="badge bg-warning" style="font-size: 1rem;">Assigned</span>
+                        {% elif request.status == 'in_progress' %}
+                            <span class="badge bg-primary" style="font-size: 1rem;">In Progress</span>
+                        {% elif request.status == 'completed' %}
+                            <span class="badge bg-success" style="font-size: 1rem;">Completed</span>
+                        {% elif request.status == 'cancelled' %}
+                            <span class="badge bg-secondary" style="font-size: 1rem;">Cancelled</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="fas fa-align-left"></i> Description</h6>
+                        <p style="font-size: 1.1rem;">{{ request.description }}</p>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-tag"></i> Category</h6>
+                            <p><span class="badge bg-primary">{{ request.category|title }}</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-calendar"></i> Posted On</h6>
+                            <p>{{ request.posted_on.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6><i class="fas fa-map-marker-alt"></i> Location</h6>
+                        <p>{{ request.location }}</p>
+                    </div>
+
+                    {% if request.scheduled_date %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-calendar-day"></i> Scheduled Date</h6>
+                            <p>{{ request.scheduled_date.strftime('%B %d, %Y') }}</p>
+                        </div>
+                        {% if request.scheduled_time %}
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-clock"></i> Scheduled Time</h6>
+                            <p>{{ request.scheduled_time.strftime('%I:%M %p') }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if request.is_emergency %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> <strong>Emergency Request</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Assigned Volunteer -->
+            {% if request.volunteer %}
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-check"></i> Assigned Volunteer</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5>{{ request.volunteer.name }}</h5>
+                            <p class="mb-1"><i class="fas fa-envelope"></i> {{ request.volunteer.email }}</p>
+                            <p class="mb-1"><i class="fas fa-phone"></i> {{ request.volunteer.phone }}</p>
+                            <p class="mb-0">
+                                <i class="fas fa-star text-warning"></i> 
+                                Rating: {{ "%.1f"|format(request.volunteer.get_average_rating()) }}/5.0
+                            </p>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('chat.conversation', user_id=request.volunteer.user_id) }}" 
+                               class="btn btn-primary btn-lg">
+                                <i class="fas fa-comments"></i> Chat
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <!-- Actions Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if request.status == 'open' %}
+                        <p class="text-muted">Waiting for volunteers to apply...</p>
+                        <form method="POST" action="{{ url_for('elderly.cancel_request', request_id=request.request_id) }}"
+                              onsubmit="return confirm('Are you sure you want to cancel this request?');">
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="fas fa-times"></i> Cancel Request
+                            </button>
+                        </form>
+                    {% elif request.status == 'completed' and not request.has_review %}
+                        <a href="{{ url_for('elderly.review_volunteer', request_id=request.request_id) }}" 
+                           class="btn btn-warning w-100 mb-2">
+                            <i class="fas fa-star"></i> Rate Volunteer
+                        </a>
+                    {% elif request.status == 'assigned' or request.status == 'in_progress' %}
+                        <p class="text-info">Task is in progress...</p>
+                        <a href="{{ url_for('chat.conversation', user_id=request.volunteer.user_id) }}" 
+                           class="btn btn-primary w-100">
+                            <i class="fas fa-comments"></i> Chat with Volunteer
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Nearby Volunteers (if status is open) -->
+            {% if request.status == 'open' and nearby_volunteers %}
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Nearby Volunteers</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in nearby_volunteers %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h6>{{ item.volunteer.name }}</h6>
+                            <p class="mb-1 text-muted small">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                {% if item.distance %}
+                                    {{ "%.1f"|format(item.distance) }} km away
+                                {% else %}
+                                    Location not available
+                                {% endif %}
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-star text-warning"></i> 
+                                {{ "%.1f"|format(item.volunteer.get_average_rating()) }}/5.0
+                            </p>
+                            <form method="POST" action="{{ url_for('elderly.assign_volunteer', request_id=request.request_id, volunteer_id=item.volunteer.user_id) }}">
+                                <button type="submit" class="btn btn-sm btn-success w-100">
+                                    <i class="fas fa-check"></i> Assign
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

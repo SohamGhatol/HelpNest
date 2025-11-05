@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Volunteer Dashboard - HelpNest{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-hands-helping"></i> Welcome, {{ current_user.name }}!</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ total_completed }}</h3>
+                <p>Tasks Completed</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ "%.1f"|format(average_rating) }}</h3>
+                <p>Average Rating</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ total_points }}</h3>
+                <p>Total Points</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ assigned_tasks|length + in_progress_tasks|length }}</h3>
+                <p>Active Tasks</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">My Tasks</h5>
+                    <a href="{{ url_for('volunteer.browse_tasks') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-search"></i> Browse Tasks
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if assigned_tasks or in_progress_tasks %}
+                        <div class="list-group">
+                            {% for task in assigned_tasks + in_progress_tasks %}
+                            <a href="{{ url_for('volunteer.view_task', request_id=task.request_id) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">{{ task.title }}</h6>
+                                    <small>
+                                        {% if task.status == 'assigned' %}
+                                        <span class="badge bg-warning">Assigned</span>
+                                        {% elif task.status == 'in_progress' %}
+                                        <span class="badge bg-primary">In Progress</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <p class="mb-1 text-muted">{{ task.description[:100] }}...</p>
+                                <small><i class="fas fa-user"></i> {{ task.requester.name }} | 
+                                       <i class="fas fa-map-marker-alt"></i> {{ task.location }}</small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-center text-muted">No active tasks. Browse available tasks to get started!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Nearby Tasks</h5>
+                </div>
+                <div class="card-body">
+                    {% if nearby_tasks %}
+                        <div class="list-group">
+                            {% for item in nearby_tasks %}
+                            <a href="{{ url_for('volunteer.view_task', request_id=item.task.request_id) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">{{ item.task.title }}</h6>
+                                    <small class="text-muted">
+                                        {% if item.distance %}
+                                            {{ "%.1f"|format(item.distance) }} km away
+                                        {% else %}
+                                            Nearby
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <p class="mb-1 text-muted">{{ item.task.description[:80] }}...</p>
+                                <small><i class="fas fa-user"></i> {{ item.task.requester.name }}</small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No nearby tasks available at the moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Completed Tasks:</strong> {{ total_completed }}</p>
+                    <p><strong>Average Rating:</strong> 
+                        {% for i in range(5) %}
+                            {% if i < average_rating %}
+                            <i class="fas fa-star text-warning"></i>
+                            {% else %}
+                            <i class="far fa-star text-warning"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </p>
+                    <p><strong>Total Points:</strong> {{ total_points }}</p>
+                    <a href="{{ url_for('volunteer.rewards') }}" class="btn btn-success btn-sm w-100">
+                        <i class="fas fa-coins"></i> View Rewards
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Completions</h5>
+                </div>
+                <div class="card-body">
+                    {% if completed_tasks %}
+                        {% for task in completed_tasks %}
+                        <div class="mb-2">
+                            <strong>{{ task.title }}</strong><br>
+                            <small class="text-muted">{{ task.completed_on.strftime('%b %d, %Y') }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No completed tasks yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

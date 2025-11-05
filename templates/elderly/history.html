@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Request History - HelpNest{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-history"></i> Request History</h2>
+    <div class="card">
+        <div class="card-body">
+            {% if requests %}
+                <div class="list-group">
+                    {% for req in requests %}
+                    <a href="{{ url_for('elderly.view_request', request_id=req.request_id) }}" 
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <h6>{{ req.title }}</h6>
+                            <span class="badge bg-{{ 'success' if req.status == 'completed' else 'secondary' }}">
+                                {{ req.status|title }}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ req.posted_on.strftime('%b %d, %Y') }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-center text-muted">No request history</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
